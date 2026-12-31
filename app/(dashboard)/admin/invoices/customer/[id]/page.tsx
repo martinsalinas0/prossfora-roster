@@ -1,37 +1,26 @@
-import { customerInvoicesData } from "@/lib/data/mockData";
+"use client";
+
+import StatusBadge from "@/app/components/StatusBadge";
+import { formatCurrency } from "@/lib/format";
+import { useData } from "@/lib/store/DataProvider";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 
-const statusStyles: Record<string, string> = {
-  sent: "bg-pacific-50 text-pacific-700 border-pacific-200",
-  viewed: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
-  paid: "bg-olive-50 text-olive-800 border-olive-200",
-  overdue: "bg-yarrow-50 text-yarrow-800 border-yarrow-300",
-};
+const CustomerInvoiceDetailsPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const { customerInvoices } = useData();
 
-const currency = (n: number | null) =>
-  n == null
-    ? "—"
-    : `$${n.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-
-const InvoiceDetailsPage = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
-  const { id } = await params;
-
-  const invoice = customerInvoicesData.find((i) => i.id === Number(id));
+  const invoice = customerInvoices.find((i) => i.id === Number(id));
 
   if (!invoice) notFound();
 
   return (
     <div className="p-6 space-y-6">
       <Link
-        href="/admin/invoices"
+        href="/admin/invoices/customer"
         className="inline-flex items-center gap-1 text-sm text-pacific-600 hover:text-olive-700 transition-colors"
       >
-        ← Back to invoices
+        ← Back to customer invoices
       </Link>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -44,14 +33,7 @@ const InvoiceDetailsPage = async ({
             </h1>
             <p className="mt-1 text-pacific-600">{invoice.job}</p>
           </div>
-          <span
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              statusStyles[invoice.status] ??
-              "bg-muted text-muted-foreground border-border"
-            }`}
-          >
-            {invoice.status}
-          </span>
+          <StatusBadge status={invoice.status} />
         </div>
       </div>
 
@@ -61,13 +43,13 @@ const InvoiceDetailsPage = async ({
             Subtotal
           </p>
           <p className="mt-1 text-2xl font-bold text-cerulean">
-            {currency(invoice.subtotal)}
+            {formatCurrency(invoice.subtotal)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <p className="text-xs uppercase tracking-wide text-pacific-500">Tax</p>
           <p className="mt-1 text-2xl font-bold text-pacific-700">
-            {currency(invoice.taxAmount)}
+            {formatCurrency(invoice.taxAmount)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -75,7 +57,7 @@ const InvoiceDetailsPage = async ({
             Total
           </p>
           <p className="mt-1 text-2xl font-bold text-yarrow-700">
-            {currency(invoice.total)}
+            {formatCurrency(invoice.total)}
           </p>
         </div>
       </div>
@@ -139,4 +121,4 @@ const InvoiceDetailsPage = async ({
   );
 };
 
-export default InvoiceDetailsPage;
+export default CustomerInvoiceDetailsPage;

@@ -1,53 +1,35 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useData } from "@/lib/store/DataProvider";
+import JobFields, { useJobFields } from "@/app/components/forms/JobFields";
 import { CURRENT_EMPLOYEE_ID } from "@/lib/currentUser";
-
-const todayISO = () => new Date().toISOString().slice(0, 10);
-
-const inputClass =
-  "mt-1 w-full rounded-md border border-input bg-card px-2 py-1.5 text-sm font-medium text-cerulean-800 outline-none focus:ring-2 focus:ring-cerulean-400";
+import { toLocalISODate } from "@/lib/format";
+import { useData } from "@/lib/store/DataProvider";
 
 const RequestJobPage = () => {
   const router = useRouter();
-  const { employees, addJob } = useData();
+  const { customers, employees, addJob } = useData();
   const employee = employees.find((e) => e.id === CURRENT_EMPLOYEE_ID)!;
-
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [customer, setCustomer] = useState("");
-  const [address, setAddress] = useState("");
-  const [priority, setPriority] = useState<
-    "low" | "medium" | "high" | "urgent"
-  >("medium");
-
-  const canSubmit =
-    title.trim() && description.trim() && customer.trim() && address.trim();
+  const fields = useJobFields(customers);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!fields.isComplete) return;
 
     addJob({
-      title: title.trim(),
-      description: description.trim(),
-      customer: customer.trim(),
-      contractor: null,
-      address: address.trim(),
+      ...fields.values,
+      contractorId: null,
       status: "pending",
-      priority,
       payType: null,
       hoursWorked: null,
       scheduledDate: null,
       scheduledTime: null,
       completedDate: null,
-      createdBy: employee.name,
-      createdDate: todayISO(),
+      createdById: employee.employeeId,
+      createdDate: toLocalISODate(new Date()),
       cancellationReason: null,
-      reviewedBy: null,
+      reviewedById: null,
       rejectionReason: null,
     });
 
@@ -69,75 +51,11 @@ const RequestJobPage = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-pacific-500">
-              Title
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Water heater leaking"
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-pacific-500">
-              Description
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              placeholder="What did the customer describe?"
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-pacific-500">
-              Customer Name
-            </label>
-            <input
-              type="text"
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-pacific-500">
-              Address
-            </label>
-            <input
-              type="text"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase tracking-wide text-pacific-500">
-              Priority
-            </label>
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as typeof priority)}
-              className={inputClass}
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
-          </div>
+          <JobFields fields={fields} />
 
           <button
             type="submit"
-            disabled={!canSubmit}
+            disabled={!fields.isComplete}
             className="rounded-md bg-cerulean px-3 py-1.5 text-sm font-medium text-white hover:bg-cerulean-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Submit Job

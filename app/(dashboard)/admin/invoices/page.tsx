@@ -1,22 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { Receipt } from "lucide-react";
-import {
-  customerInvoicesData,
-  contractorInvoicesData,
-} from "@/lib/data/mockData";
+import { useData } from "@/lib/store/DataProvider";
 
 const InvoicesIndexPage = () => {
+  const { customerInvoices, contractorInvoices } = useData();
   const cards = [
     {
       href: "/admin/invoices/customer",
       label: "Customer Invoices",
-      count: customerInvoicesData.length,
+      count: customerInvoices.length,
       description: "Invoices billed out to customers for completed work.",
     },
     {
       href: "/admin/invoices/contractor",
       label: "Contractor Invoices",
-      count: contractorInvoicesData.length,
+      count: contractorInvoices.length,
       description: "Invoices submitted by contractors for payout.",
     },
   ];

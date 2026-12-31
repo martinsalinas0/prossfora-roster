@@ -3,7 +3,8 @@
 import SearchBar from "@/app/components/SearchBar";
 import StatusBadge from "@/app/components/StatusBadge";
 import Table from "@/app/components/Table";
-import type { Job } from "@/lib/data/mockData";
+import type { Job } from "@/lib/types";
+import { matchesSearch } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
@@ -86,12 +87,13 @@ const JobsListPageForAdmin = () => {
   ];
 
   const filteredJobs = jobs.filter((job) => {
-    const q = searchQuery.toLowerCase();
-    const matchesQuery =
-      job.title.toLowerCase().includes(q) ||
-      job.contractor?.toLowerCase().includes(q) ||
-      job.customer.toLowerCase().includes(q) ||
-      job.jobId.toLowerCase().includes(q);
+    const matchesQuery = matchesSearch(
+      searchQuery,
+      job.title,
+      job.contractor,
+      job.customer,
+      job.jobId,
+    );
     const matchesStatus = statusFilter === "all" || job.status === statusFilter;
     return matchesQuery && matchesStatus;
   });
@@ -110,6 +112,7 @@ const JobsListPageForAdmin = () => {
 
         <div className="flex items-center gap-2">
           <select
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-full ring-[1.5px] ring-input px-3 py-1.5 bg-card text-sm capitalize outline-none focus:ring-2 focus:ring-cerulean-400"
@@ -124,7 +127,7 @@ const JobsListPageForAdmin = () => {
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Seach Jobs"
+            placeholder="Search Jobs"
           />
         </div>
       </div>

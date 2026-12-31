@@ -3,34 +3,26 @@
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import Link from "next/link";
-import { customerInvoicesData, paymentsData } from "@/lib/data/mockData";
+import { notificationsData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
+import { isUnpaidInvoice, revenueForMonth } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
+import { useToday } from "@/lib/useToday";
 import JobsByStatusChart from "@/app/components/charts/JobsByStatusChart";
 import RevenueOverTimeChart from "@/app/components/charts/RevenueOverTimeChart";
 
-const currency = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-
 const AdminPage = () => {
-  const { jobs: jobsData } = useData();
+  const { customerInvoices, jobs: jobsData, payments } = useData();
+  const today = useToday();
   const jobCount = jobsData.length;
 
   const pendingJobs = jobsData.filter((j) => j.status === "pending").length;
 
-  const pendingInvoices = customerInvoicesData.filter(
-    (i) => i.status !== "paid" && i.status !== "draft",
-  ).length;
+  const pendingInvoices = customerInvoices.filter(isUnpaidInvoice).length;
 
-  const now = new Date();
-  const nowYear = now.getFullYear();
-  const nowMonth = now.getMonth() + 1;
-  const revenueMTD = paymentsData
-    .filter((p) => p.status === "succeeded" || p.status === "processed")
-    .filter((p) => {
-      const [year, month] = p.date.split("-").map(Number);
-      return year === nowYear && month === nowMonth;
-    })
-    .reduce((sum, p) => sum + p.amount, 0);
+  const recentActivity = [...notificationsData]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 4);
 
   // "This week" is anchored to the most recent job in the data rather than
   // the real clock, so the stat stays meaningful regardless of when this
@@ -83,7 +75,7 @@ const AdminPage = () => {
             Revenue MTD
           </p>
           <p className="mt-2 text-3xl font-bold text-pacific-700">
-            {currency(revenueMTD)}
+            {today ? formatCurrency(revenueForMonth(payments, today)) : "—"}
           </p>
         </div>
       </div>
@@ -125,7 +117,7 @@ const AdminPage = () => {
                 Revenue Over Time
               </p>
             </div>
-            <RevenueOverTimeChart payments={paymentsData} />
+            <RevenueOverTimeChart payments={payments} />
           </div>
         </div>
 
@@ -135,9 +127,7 @@ const AdminPage = () => {
             <div className="border-b border-border bg-cerulean-50/60 px-5 py-3">
               <p className="text-sm font-semibold text-cerulean">Calendar</p>
             </div>
-            <div className="p-4">
-              <Calendar />
-            </div>
+            <div className="p-4 min-h-[300px]">{today && <Calendar />}</div>
           </div>
 
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -147,22 +137,12 @@ const AdminPage = () => {
               </p>
             </div>
             <ul className="divide-y divide-border">
-              <li className="px-5 py-3">
-                <p className="text-sm text-cerulean-800">Quote approved</p>
-                <p className="text-xs text-pacific-500">Q-2026-1003</p>
-              </li>
-              <li className="px-5 py-3">
-                <p className="text-sm text-cerulean-800">Payment received</p>
-                <p className="text-xs text-pacific-500">INV-2026-2004</p>
-              </li>
-              <li className="px-5 py-3">
-                <p className="text-sm text-cerulean-800">New job submitted</p>
-                <p className="text-xs text-pacific-500">Water heater leaking</p>
-              </li>
-              <li className="px-5 py-3">
-                <p className="text-sm text-cerulean-800">Invoice overdue</p>
-                <p className="text-xs text-pacific-500">INV-2026-2009</p>
-              </li>
+              {recentActivity.map((item) => (
+                <li key={item.id} className="px-5 py-3">
+                  <p className="text-sm text-cerulean-800">{item.title}</p>
+                  <p className="text-xs text-pacific-500">{item.message}</p>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

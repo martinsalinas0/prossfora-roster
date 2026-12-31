@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import Table from "@/app/components/Table";
+import { matchesSearch } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
+import type { Customer } from "@/lib/types";
 import SearchBar from "@/app/components/SearchBar";
 import { useState } from "react";
 
@@ -37,7 +39,7 @@ const columns = [
   },
 ];
 
-const renderRow = (item: any) => (
+const renderRow = (item: Customer) => (
   <tr
     key={item.id}
     className="border-b border-border even:bg-muted/40 text-sm hover:bg-muted"
@@ -67,14 +69,15 @@ export default function CustomerListPage() {
   const { customers } = useData();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredCustomers = customers.filter((customer) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      customer.name.toLowerCase().includes(q) ||
-      customer.email.toLowerCase().includes(q) ||
-      customer.address.toLowerCase().includes(q)
-    );
-  });
+  const filteredCustomers = customers.filter((customer) =>
+    matchesSearch(
+      searchQuery,
+      customer.name,
+      customer.email,
+      customer.address,
+      customer.customerId,
+    ),
+  );
 
   return (
     <div className="bg-card p-4 rounded-md flex-1 m-4 mt-0">

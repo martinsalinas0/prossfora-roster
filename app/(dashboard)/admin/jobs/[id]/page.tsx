@@ -29,17 +29,18 @@ const JobDetailPage = () => {
     );
   }
 
-  const currentAdminName = employees.find((e) => e.id === CURRENT_ADMIN_ID)!
-    .name;
+  const { employeeId: adminId } = employees.find(
+    (e) => e.id === CURRENT_ADMIN_ID,
+  )!;
 
   const handleApprove = () => {
-    updateJob(job.id, { status: "open", reviewedBy: currentAdminName });
+    updateJob(job.id, { status: "open", reviewedById: adminId });
   };
 
   const handleReject = () => {
     updateJob(job.id, {
       status: "rejected",
-      reviewedBy: currentAdminName,
+      reviewedById: adminId,
       rejectionReason: rejectionReason.trim() || "No reason given",
     });
     setRejecting(false);
@@ -97,10 +98,13 @@ const JobDetailPage = () => {
             </div>
           ) : (
             <div className="space-y-3">
-              <label className="block text-xs uppercase tracking-wide text-pacific-500">
+              <label
+                htmlFor="rejection-reason"
+                className="block text-xs uppercase tracking-wide text-pacific-500">
                 Rejection reason
               </label>
               <textarea
+                id="rejection-reason"
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 rows={3}

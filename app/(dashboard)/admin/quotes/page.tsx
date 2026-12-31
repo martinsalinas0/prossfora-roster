@@ -1,21 +1,14 @@
 "use client";
 
 import SearchBar from "@/app/components/SearchBar";
+import StatusBadge from "@/app/components/StatusBadge";
 import Table from "@/app/components/Table";
-import { quotesData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
+import { matchesSearch } from "@/lib/selectors";
+import { useData } from "@/lib/store/DataProvider";
+import type { Quote } from "@/lib/types";
 import Link from "next/link";
 import { useState } from "react";
-
-const statusStyles: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground border-border",
-  sent: "bg-pacific-50 text-pacific-700 border-pacific-200",
-  viewed: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
-  approved: "bg-olive-50 text-olive-800 border-olive-200",
-  rejected: "bg-yarrow-50 text-yarrow-800 border-yarrow-300",
-};
-
-const currency = (n: number) =>
-  `$${n.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 
 const columns = [
   { header: "Quote", accessor: "quote" },
@@ -35,7 +28,7 @@ const columns = [
   { header: "Actions", accessor: "actions" },
 ];
 
-const renderRow = (item: any) => (
+const renderRow = (item: Quote) => (
   <tr
     key={item.id}
     className="border-b border-border even:bg-muted/40 text-sm hover:bg-muted"
@@ -46,17 +39,10 @@ const renderRow = (item: any) => (
     </td>
     <td className="hidden md:table-cell">{item.job}</td>
     <td className="hidden lg:table-cell">{item.customer}</td>
-    <td className="hidden md:table-cell font-medium">{currency(item.total)}</td>
+    <td className="hidden md:table-cell font-medium">{formatCurrency(item.total)}</td>
     <td className="hidden lg:table-cell">{item.validUntil}</td>
     <td>
-      <span
-        className={`inline-block rounded-full border px-2.5 py-1 text-xs font-medium ${
-          statusStyles[item.status] ??
-          "bg-muted text-muted-foreground border-border"
-        }`}
-      >
-        {item.status}
-      </span>
+      <StatusBadge status={item.status} />
     </td>
     <td>
       <Link
@@ -70,16 +56,12 @@ const renderRow = (item: any) => (
 );
 
 const QuotesListPageForAdmin = () => {
+  const { quotes } = useData();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredQuotes = quotesData.filter((quote) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      quote.customer.toLowerCase().includes(q) ||
-      quote.quoteNumber.toLowerCase().includes(q) ||
-      quote.job.toLowerCase().includes(q)
-    );
-  });
+  const filteredQuotes = quotes.filter((quote) =>
+    matchesSearch(searchQuery, quote.quoteNumber, quote.customer, quote.job),
+  );
 
   return (
     <div className="bg-card p-4 rounded-md flex-1 m-4 mt-0">

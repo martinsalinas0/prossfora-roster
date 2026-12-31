@@ -1,28 +1,16 @@
-import { quotesData } from "@/lib/data/mockData";
+"use client";
+
+import StatusBadge from "@/app/components/StatusBadge";
+import { formatCurrency } from "@/lib/format";
+import { useData } from "@/lib/store/DataProvider";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 
-const statusStyles: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground border-border",
-  sent: "bg-pacific-50 text-pacific-700 border-pacific-200",
-  viewed: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
-  approved: "bg-olive-50 text-olive-800 border-olive-200",
-  rejected: "bg-yarrow-50 text-yarrow-800 border-yarrow-300",
-};
+const QuoteDetailsPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const { quotes } = useData();
 
-const currency = (n: number | null) =>
-  n == null
-    ? "—"
-    : `$${n.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-
-const QuoteDetailsPage = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
-  const { id } = await params;
-
-  const quote = quotesData.find((q) => q.id === Number(id));
+  const quote = quotes.find((q) => q.id === Number(id));
 
   if (!quote) notFound();
 
@@ -51,14 +39,7 @@ const QuoteDetailsPage = async ({
             </h1>
             <p className="mt-1 text-pacific-600">{quote.job}</p>
           </div>
-          <span
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              statusStyles[quote.status] ??
-              "bg-muted text-muted-foreground border-border"
-            }`}
-          >
-            {quote.status}
-          </span>
+          <StatusBadge status={quote.status} />
         </div>
       </div>
 
@@ -68,13 +49,13 @@ const QuoteDetailsPage = async ({
             Subtotal
           </p>
           <p className="mt-1 text-2xl font-bold text-cerulean">
-            {currency(quote.subtotal)}
+            {formatCurrency(quote.subtotal)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <p className="text-xs uppercase tracking-wide text-pacific-500">Tax</p>
           <p className="mt-1 text-2xl font-bold text-pacific-700">
-            {currency(quote.taxAmount)}
+            {formatCurrency(quote.taxAmount)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -82,7 +63,7 @@ const QuoteDetailsPage = async ({
             Total
           </p>
           <p className="mt-1 text-2xl font-bold text-yarrow-700">
-            {currency(quote.total)}
+            {formatCurrency(quote.total)}
           </p>
         </div>
       </div>
@@ -98,9 +79,9 @@ const QuoteDetailsPage = async ({
             </dt>
             <dd className="mt-1 font-medium text-cerulean-800">
               {quote.flatAmount
-                ? `${currency(quote.flatAmount)} (flat)`
+                ? `${formatCurrency(quote.flatAmount)} (flat)`
                 : quote.hourlyRate && quote.estimatedHours
-                  ? `${currency(quote.hourlyRate)}/hr × ${quote.estimatedHours} hrs = ${currency(labor)}`
+                  ? `${formatCurrency(quote.hourlyRate)}/hr × ${quote.estimatedHours} hrs = ${formatCurrency(labor)}`
                   : "—"}
             </dd>
           </div>
@@ -109,7 +90,7 @@ const QuoteDetailsPage = async ({
               Materials
             </dt>
             <dd className="mt-1 font-medium text-cerulean-800">
-              {currency(quote.materialsCost)}
+              {formatCurrency(quote.materialsCost)}
             </dd>
           </div>
         </dl>

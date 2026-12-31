@@ -1,32 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { quotesData, customerInvoicesData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
+import { balanceDue, isOpenJob } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
 import { CURRENT_CUSTOMER_ID } from "@/lib/currentUser";
 import StatusBadge from "@/app/components/StatusBadge";
 
-const currency = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-
 const CustomerDashboardPage = () => {
-  const { customers, jobs } = useData();
+  const { customers, customerInvoices, jobs, quotes } = useData();
   const customer = customers.find((c) => c.id === CURRENT_CUSTOMER_ID)!;
 
-  const myJobs = jobs.filter((j) => j.customer === customer.name);
-  const openJobs = myJobs.filter(
-    (j) => j.status !== "completed" && j.status !== "cancelled",
-  );
-  const myQuotes = quotesData.filter((q) => q.customer === customer.name);
+  const myJobs = jobs.filter((j) => j.customerId === customer.customerId);
+  const openJobs = myJobs.filter(isOpenJob);
+  const myQuotes = quotes.filter((q) => q.customerId === customer.customerId);
   const pendingQuotes = myQuotes.filter(
     (q) => q.status === "sent" || q.status === "viewed",
   );
-  const myInvoices = customerInvoicesData.filter(
-    (i) => i.customer === customer.name,
+  const myInvoices = customerInvoices.filter(
+    (i) => i.customerId === customer.customerId,
   );
-  const balanceDue = myInvoices
-    .filter((i) => i.status !== "paid")
-    .reduce((sum, i) => sum + i.total, 0);
 
   return (
     <div className="p-6 space-y-6">
@@ -75,7 +68,7 @@ const CustomerDashboardPage = () => {
             Balance Due
           </p>
           <p className="mt-2 text-3xl font-bold text-pacific-700">
-            {currency(balanceDue)}
+            {formatCurrency(balanceDue(myInvoices))}
           </p>
         </div>
       </div>
@@ -130,7 +123,7 @@ const CustomerDashboardPage = () => {
                     {quote.job}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {quote.quoteNumber} · {currency(quote.total)}
+                    {quote.quoteNumber} · {formatCurrency(quote.total)}
                   </p>
                 </div>
                 <StatusBadge status={quote.status} />
@@ -160,7 +153,7 @@ const CustomerDashboardPage = () => {
                     {invoice.job}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {invoice.invoiceNumber} · {currency(invoice.total)}
+                    {invoice.invoiceNumber} · {formatCurrency(invoice.total)}
                   </p>
                 </div>
                 <StatusBadge status={invoice.status} />

@@ -36,6 +36,7 @@ const DetailField = ({
     {editing && onChange ? (
       <input
         type={inputType}
+        aria-label={label}
         value={value as string}
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}

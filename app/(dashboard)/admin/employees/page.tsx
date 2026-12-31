@@ -2,16 +2,23 @@
 
 import SearchBar from "@/app/components/SearchBar";
 import Table from "@/app/components/Table";
+import { matchesSearch } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
+import type { Employee } from "@/lib/types";
 import Link from "next/link";
 import { useState } from "react";
 
 const columns = [
   { header: "Info", accessor: "info" },
-  { header: "EmployeeID", accessor: "employeeId" },
+  {
+    header: "Employee ID",
+    accessor: "employeeId",
+    className: "hidden md:table-cell",
+  },
   {
     header: "Phone",
     accessor: "phone",
+    className: "hidden lg:table-cell",
   },
   {
     header: "Actions",
@@ -19,7 +26,7 @@ const columns = [
   },
 ];
 
-const renderRow = (item: any) => (
+const renderRow = (item: Employee) => (
   <tr
     className="border-b border-border even:bg-muted/40 text-sm hover:bg-muted"
     key={item.id}
@@ -46,14 +53,14 @@ const EmployeesPage = () => {
   const { employees } = useData();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredEmployees = employees.filter((employee) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      employee.name.toLowerCase().includes(q) ||
-      employee.employeeId.includes(q) ||
-      employee.phone.toLowerCase().includes(q)
-    );
-  });
+  const filteredEmployees = employees.filter((employee) =>
+    matchesSearch(
+      searchQuery,
+      employee.name,
+      employee.employeeId,
+      employee.phone,
+    ),
+  );
 
   return (
     <div className="bg-card p-4 rounded-md flex-1 m-4 mt-0">

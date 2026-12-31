@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { contractorInvoicesData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
 import { useData } from "@/lib/store/DataProvider";
 import { CURRENT_CONTRACTOR_ID } from "@/lib/currentUser";
 import StatusBadge from "@/app/components/StatusBadge";
 
-const currency = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-
 const ContractorDashboardPage = () => {
-  const { contractors, jobs } = useData();
+  const { contractors, contractorInvoices, jobs } = useData();
   const contractor = contractors.find((c) => c.id === CURRENT_CONTRACTOR_ID)!;
 
-  const myJobs = jobs.filter((j) => j.contractor === contractor.name);
+  const myJobs = jobs.filter((j) => j.contractorId === contractor.contractorId);
   const inProgressJobs = myJobs.filter((j) => j.status === "in_progress");
-  const myInvoices = contractorInvoicesData.filter(
-    (i) => i.contractor === contractor.name,
+  const myInvoices = contractorInvoices.filter(
+    (i) => i.contractorId === contractor.contractorId,
   );
   const pendingInvoices = myInvoices.filter((i) => i.status === "pending");
 
@@ -127,7 +124,7 @@ const ContractorDashboardPage = () => {
                     {invoice.job}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {invoice.invoiceNumber} · {currency(invoice.total)}
+                    {invoice.invoiceNumber} · {formatCurrency(invoice.total)}
                   </p>
                 </div>
                 <StatusBadge status={invoice.status} />

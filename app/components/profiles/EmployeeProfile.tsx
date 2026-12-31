@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { Employee } from "@/lib/data/mockData";
+import type { Employee } from "@/lib/types";
 import { useData } from "@/lib/store/DataProvider";
 import DetailField from "@/app/components/DetailField";
 import { useState } from "react";
@@ -43,6 +43,7 @@ const EmployeeProfile = ({ employee }: { employee: Employee }) => {
             {isEditing ? (
               <input
                 type="text"
+                aria-label="Name"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 className="text-2xl font-bold text-cerulean bg-transparent border-b border-input outline-none focus:border-cerulean-400 w-full"
@@ -53,6 +54,7 @@ const EmployeeProfile = ({ employee }: { employee: Employee }) => {
 
             {isEditing ? (
               <select
+                aria-label="Role"
                 value={form.role}
                 onChange={(e) => handleChange("role", e.target.value)}
                 className="mt-1 capitalize rounded-md border border-input bg-card px-2 py-1 text-sm text-pacific-600 outline-none focus:ring-2 focus:ring-cerulean-400"
@@ -71,6 +73,7 @@ const EmployeeProfile = ({ employee }: { employee: Employee }) => {
               </span>
               {isEditing ? (
                 <select
+                  aria-label="Status"
                   value={form.status}
                   onChange={(e) => handleChange("status", e.target.value)}
                   className={`rounded-full px-3 py-1 text-xs font-medium border outline-none ${

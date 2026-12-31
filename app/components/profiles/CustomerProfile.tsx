@@ -1,6 +1,6 @@
 "use client";
 
-import type { Customer } from "@/lib/data/mockData";
+import type { Customer } from "@/lib/types";
 import { useData } from "@/lib/store/DataProvider";
 import DetailField from "@/app/components/DetailField";
 import { useState } from "react";
@@ -34,6 +34,7 @@ const CustomerProfile = ({ customer }: { customer: Customer }) => {
             {isEditing ? (
               <input
                 type="text"
+                aria-label="Name"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 className="text-2xl font-bold text-cerulean bg-transparent border-b border-input outline-none focus:border-cerulean-400 w-full"
@@ -54,6 +55,7 @@ const CustomerProfile = ({ customer }: { customer: Customer }) => {
               </span>
               {isEditing ? (
                 <select
+                  aria-label="Status"
                   value={form.status}
                   onChange={(e) => handleChange("status", e.target.value)}
                   className={`rounded-full px-3 py-1 text-xs font-medium border outline-none ${

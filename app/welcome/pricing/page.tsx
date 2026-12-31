@@ -49,10 +49,10 @@ export default function PricingPage() {
               </ul>
 
               <Link
-                href="/auth/sign-up"
+                href="/admin"
                 className="mt-7 block rounded-lg border border-cerulean px-5 py-2.5 text-center font-semibold text-cerulean hover:bg-cerulean-50 transition-colors"
               >
-                Get started
+                Try the demo
               </Link>
             </div>
           </div>
@@ -101,10 +101,10 @@ export default function PricingPage() {
               </ul>
 
               <Link
-                href="/auth/sign-up"
+                href="/admin"
                 className="mt-7 block rounded-lg bg-olive px-5 py-2.5 text-center font-semibold text-white hover:bg-olive-700 transition-colors shadow-md"
               >
-                Get started
+                Try the demo
               </Link>
             </div>
           </div>
@@ -149,10 +149,10 @@ export default function PricingPage() {
               </ul>
 
               <Link
-                href="/auth/sign-up"
+                href="/welcome/contact"
                 className="mt-7 block rounded-lg border border-cerulean px-5 py-2.5 text-center font-semibold text-cerulean hover:bg-cerulean-50 transition-colors"
               >
-                Get started
+                Contact us
               </Link>
             </div>
           </div>

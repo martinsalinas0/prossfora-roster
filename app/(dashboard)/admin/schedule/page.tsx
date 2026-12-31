@@ -1,13 +1,25 @@
 "use client";
 
+import { useMemo } from "react";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import { calendarEvents } from "@/lib/data/mockData";
+import { calendarVisits } from "@/lib/data/mockData";
+import { buildCalendarEvents, scheduleStats } from "@/lib/selectors";
+import { useData } from "@/lib/store/DataProvider";
+import { useToday } from "@/lib/useToday";
 
 const localizer = momentLocalizer(moment);
 
 const SchedulePage = () => {
+  const { jobs } = useData();
+  const today = useToday();
+  const events = useMemo(
+    () => buildCalendarEvents(jobs, calendarVisits),
+    [jobs],
+  );
+  const stats = today ? scheduleStats(events, jobs, today) : null;
+
   return (
     <div className="p-4 space-y-4">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -15,28 +27,36 @@ const SchedulePage = () => {
           <p className="text-xs uppercase tracking-wide text-pacific-500">
             Scheduled
           </p>
-          <p className="mt-2 text-3xl font-bold text-cerulean">26</p>
+          <p className="mt-2 text-3xl font-bold text-cerulean">
+            {stats?.scheduled ?? "—"}
+          </p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <p className="text-xs uppercase tracking-wide text-pacific-500">
             This Week
           </p>
-          <p className="mt-2 text-3xl font-bold text-olive-700">9</p>
+          <p className="mt-2 text-3xl font-bold text-olive-700">
+            {stats?.thisWeek ?? "—"}
+          </p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <p className="text-xs uppercase tracking-wide text-pacific-500">
             Unassigned
           </p>
-          <p className="mt-2 text-3xl font-bold text-yarrow-700">5</p>
+          <p className="mt-2 text-3xl font-bold text-yarrow-700">
+            {stats?.unassigned ?? "—"}
+          </p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <p className="text-xs uppercase tracking-wide text-pacific-500">
-            Contractors Out
+            Contractors Out Today
           </p>
-          <p className="mt-2 text-3xl font-bold text-pacific-700">7</p>
+          <p className="mt-2 text-3xl font-bold text-pacific-700">
+            {stats?.contractorsOutToday ?? "—"}
+          </p>
         </div>
       </div>
 
@@ -60,16 +80,18 @@ const SchedulePage = () => {
         </div>
 
         <div className="p-4 h-[720px]">
-          <Calendar
-            localizer={localizer}
-            events={calendarEvents}
-            startAccessor="start"
-            endAccessor="end"
-            defaultView="week"
-            views={["month", "week", "day"]}
-            min={new Date(2026, 0, 1, 7, 0)}
-            max={new Date(2026, 0, 1, 19, 0)}
-          />
+          {today && (
+            <Calendar
+              localizer={localizer}
+              events={events}
+              startAccessor="start"
+              endAccessor="end"
+              defaultView="week"
+              views={["month", "week", "day"]}
+              min={new Date(2026, 0, 1, 7, 0)}
+              max={new Date(2026, 0, 1, 19, 0)}
+            />
+          )}
         </div>
       </div>
     </div>

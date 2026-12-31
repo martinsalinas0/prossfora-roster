@@ -2,7 +2,9 @@
 
 import SearchBar from "@/app/components/SearchBar";
 import Table from "@/app/components/Table";
+import { matchesSearch } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
+import type { Contractor } from "@/lib/types";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -13,17 +15,17 @@ const columns = [
     accessor: "company",
     className: "hidden md:table-cell",
   },
-  { header: "Phone", accessor: "phone", className: "hidden md:table-cell" },
+  { header: "Phone", accessor: "phone", className: "hidden lg:table-cell" },
   {
-    header: "Addess",
+    header: "Address",
     accessor: "address",
-    className: "hidden md:table-cell",
+    className: "hidden lg:table-cell",
   },
 
   { header: "Actions", accessor: "actions" },
 ];
 
-const renderRow = (item: any) => (
+const renderRow = (item: Contractor) => (
   <tr
     key={item.id}
     className="border-b border-border even:bg-muted/40 text-sm hover:bg-muted"
@@ -57,15 +59,15 @@ const ContractorListPageForAdmin = () => {
   const { contractors } = useData();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredContractors = contractors.filter((contractor) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      contractor.name.toLowerCase().includes(q) ||
-      contractor.email.toLowerCase().includes(q) ||
-      contractor.phone.toLowerCase().includes(q) ||
-      contractor.company?.toLowerCase().includes(q)
-    );
-  });
+  const filteredContractors = contractors.filter((contractor) =>
+    matchesSearch(
+      searchQuery,
+      contractor.name,
+      contractor.email,
+      contractor.phone,
+      contractor.company,
+    ),
+  );
 
   return (
     <div className="bg-card p-4 rounded-md flex-1 m-4 mt-0">

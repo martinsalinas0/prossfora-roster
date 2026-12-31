@@ -1,23 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { quotesData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
+import { isOpenJob } from "@/lib/selectors";
 import { useData } from "@/lib/store/DataProvider";
 import { CURRENT_EMPLOYEE_ID } from "@/lib/currentUser";
 import StatusBadge from "@/app/components/StatusBadge";
 
-const currency = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-
 const EmployeeDashboardPage = () => {
-  const { employees, jobs } = useData();
+  const { employees, jobs, quotes } = useData();
   const employee = employees.find((e) => e.id === CURRENT_EMPLOYEE_ID)!;
 
-  const myJobs = jobs.filter((j) => j.createdBy === employee.name);
-  const myQuotes = quotesData.filter((q) => q.createdBy === employee.name);
-  const openJobs = myJobs.filter(
-    (j) => j.status !== "completed" && j.status !== "cancelled",
-  );
+  const myJobs = jobs.filter((j) => j.createdById === employee.employeeId);
+  const myQuotes = quotes.filter((q) => q.createdById === employee.employeeId);
+  const openJobs = myJobs.filter(isOpenJob);
 
   return (
     <div className="p-6 space-y-6">
@@ -121,7 +117,7 @@ const EmployeeDashboardPage = () => {
                     {quote.job}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {quote.customer} · {currency(quote.total)}
+                    {quote.customer} · {formatCurrency(quote.total)}
                   </p>
                 </div>
                 <StatusBadge status={quote.status} />

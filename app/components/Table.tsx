@@ -1,12 +1,10 @@
-const Table = ({
-  columns,
-  renderRow,
-  data,
-}: {
+interface TableProps<T> {
   columns: { header: string; accessor: string; className?: string }[];
-  renderRow: (item: any) => React.ReactNode;
-  data: any[];
-}) => {
+  renderRow: (item: T) => React.ReactNode;
+  data: T[];
+}
+
+const Table = <T,>({ columns, renderRow, data }: TableProps<T>) => {
   return (
     <table className="w-full mt-4">
       <thead>

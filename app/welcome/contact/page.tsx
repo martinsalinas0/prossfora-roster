@@ -1,3 +1,6 @@
+import ContactForm from "@/app/components/forms/ContactForm";
+import { CONTACT_EMAIL } from "@/lib/contact";
+
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-linear-to-br from-cerulean-50 via-white to-olive-50">
@@ -18,89 +21,7 @@ export default function ContactPage() {
           <div className="lg:col-span-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
             <div className="h-1.5 bg-linear-to-r from-cerulean via-pacific to-olive" />
 
-            <div className="p-7 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Jane Okafor"
-                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 placeholder:text-muted-foreground focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                    Company
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Ridgeline Services"
-                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 placeholder:text-muted-foreground focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="jane@example.com"
-                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 placeholder:text-muted-foreground focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                    Phone
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="(512) 555-0142"
-                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 placeholder:text-muted-foreground focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                  Crew size
-                </label>
-                <select className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors">
-                  <option>1–5 people</option>
-                  <option>6–20 people</option>
-                  <option>21–50 people</option>
-                  <option>More than 50</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wide text-pacific-500 mb-1.5">
-                  Message
-                </label>
-                <textarea
-                  rows={5}
-                  placeholder="Tell us how you route work today."
-                  className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-cerulean-800 placeholder:text-muted-foreground focus:border-cerulean-400 focus:outline-none focus:ring-2 focus:ring-cerulean-100 transition-colors resize-none"
-                />
-              </div>
-
-              <button
-                type="button"
-                className="w-full rounded-lg bg-olive px-5 py-3 font-semibold text-white hover:bg-olive-700 transition-colors shadow-md"
-              >
-                Send message
-              </button>
-
-              <p className="text-center text-xs text-muted-foreground">
-                We usually reply within one business day.
-              </p>
-            </div>
+            <ContactForm />
           </div>
 
           {/* SIDEBAR */}
@@ -116,7 +37,7 @@ export default function ContactPage() {
                     Email
                   </p>
                   <p className="mt-1 font-medium text-cerulean-800">
-                    hello@prossfora.com
+                    {CONTACT_EMAIL}
                   </p>
                 </div>
 

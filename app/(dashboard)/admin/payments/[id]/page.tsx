@@ -1,28 +1,16 @@
-import { paymentsData } from "@/lib/data/mockData";
+"use client";
+
+import StatusBadge from "@/app/components/StatusBadge";
+import { formatCurrency } from "@/lib/format";
+import { useData } from "@/lib/store/DataProvider";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 
-const statusStyles: Record<string, string> = {
-  succeeded: "bg-olive-50 text-olive-800 border-olive-200",
-  processed: "bg-olive-50 text-olive-800 border-olive-200",
-  pending: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
-  failed: "bg-yarrow-50 text-yarrow-800 border-yarrow-300",
-  refunded: "bg-pacific-50 text-pacific-700 border-pacific-200",
-};
+const PaymentsDetailPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const { payments } = useData();
 
-const currency = (n: number | null) =>
-  n == null
-    ? "—"
-    : `$${n.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-
-const PaymentsDetailPage = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
-  const { id } = await params;
-
-  const payment = paymentsData.find((p) => p.id === Number(id));
+  const payment = payments.find((p) => p.id === Number(id));
 
   if (!payment) notFound();
 
@@ -44,17 +32,10 @@ const PaymentsDetailPage = async ({
               {payment.paymentId}
             </h1>
             <p className="mt-1 text-pacific-600">
-              {currency(payment.amount)} · {payment.date}
+              {formatCurrency(payment.amount)} · {payment.date}
             </p>
           </div>
-          <span
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              statusStyles[payment.status] ??
-              "bg-muted text-muted-foreground border-border"
-            }`}
-          >
-            {payment.status}
-          </span>
+          <StatusBadge status={payment.status} />
         </div>
       </div>
 
@@ -94,7 +75,7 @@ const PaymentsDetailPage = async ({
               Refunded
             </dt>
             <dd className="mt-1 font-medium text-cerulean-800">
-              {currency(payment.refundedAmount)}
+              {formatCurrency(payment.refundedAmount)}
             </dd>
           </div>
           {payment.failureReason && (

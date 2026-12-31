@@ -1,21 +1,15 @@
 "use client";
 
 import SearchBar from "@/app/components/SearchBar";
+import StatusBadge from "@/app/components/StatusBadge";
 import Table from "@/app/components/Table";
-import { contractorInvoicesData } from "@/lib/data/mockData";
+import { formatCurrency } from "@/lib/format";
+import { matchesSearch } from "@/lib/selectors";
+import { useData } from "@/lib/store/DataProvider";
+import type { ContractorInvoice } from "@/lib/types";
 
 import Link from "next/link";
 import { useState } from "react";
-
-const statusStyles: Record<string, string> = {
-  sent: "bg-pacific-50 text-pacific-700 border-pacific-200",
-  viewed: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
-  paid: "bg-olive-50 text-olive-800 border-olive-200",
-  overdue: "bg-yarrow-50 text-yarrow-800 border-yarrow-300",
-};
-
-const currency = (n: number) =>
-  `$${n.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 
 const columns = [
   { header: "Invoice", accessor: "invoice" },
@@ -27,15 +21,15 @@ const columns = [
   },
   { header: "Total", accessor: "total", className: "hidden md:table-cell" },
   {
-    header: "Due Date",
-    accessor: "dueDate",
+    header: "Submitted",
+    accessor: "submittedDate",
     className: "hidden lg:table-cell",
   },
   { header: "Status", accessor: "status" },
   { header: "Actions", accessor: "actions" },
 ];
 
-const renderRow = (item: any) => (
+const renderRow = (item: ContractorInvoice) => (
   <tr
     key={item.id}
     className="border-b border-border even:bg-muted/40 text-sm hover:bg-muted"
@@ -46,21 +40,14 @@ const renderRow = (item: any) => (
     </td>
     <td className="hidden md:table-cell">{item.job}</td>
     <td className="hidden lg:table-cell">{item.contractor}</td>
-    <td className="hidden md:table-cell font-medium">{currency(item.total)}</td>
-
+    <td className="hidden md:table-cell font-medium">{formatCurrency(item.total)}</td>
+    <td className="hidden lg:table-cell">{item.submittedDate}</td>
     <td>
-      <span
-        className={`inline-block rounded-full border px-2.5 py-1 text-xs font-medium ${
-          statusStyles[item.status] ??
-          "bg-muted text-muted-foreground border-border"
-        }`}
-      >
-        {item.status}
-      </span>
+      <StatusBadge status={item.status} />
     </td>
     <td>
       <Link
-        href={`/admin/invoices/${item.id}`}
+        href={`/admin/invoices/contractor/${item.id}`}
         className="text-cerulean hover:underline"
       >
         View
@@ -69,27 +56,13 @@ const renderRow = (item: any) => (
   </tr>
 );
 
-const CustomerInvoicesForAdminPage = () => {
+const ContractorInvoicesForAdminPage = () => {
+  const { contractorInvoices } = useData();
   const [searchQuery, setSearchQuery] = useState("");
-  // const filteredContractors = contractorsData.filter((contractor) => {
-  //   const q = searchQuery.toLowerCase();
-  //   return (
-  //     contractor.name.toLowerCase().includes(q) ||
-  //     contractor.email.toLowerCase().includes(q) ||
-  //     contractor.phone.toLowerCase().includes(q) ||
-  //     contractor.company?.toLowerCase().includes(q)
-  //   );
-  // });
 
-  //fetch data from backend DB
-
-  const filteredInvoices = contractorInvoicesData.filter((invoice) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      invoice.invoiceNumber.includes(q) ||
-      invoice.contractor.toLowerCase().includes(q)
-    );
-  });
+  const filteredInvoices = contractorInvoices.filter((invoice) =>
+    matchesSearch(searchQuery, invoice.invoiceNumber, invoice.contractor),
+  );
 
   return (
     <div className="bg-card p-4 rounded-md flex-1 m-4 mt-0">
@@ -110,4 +83,4 @@ const CustomerInvoicesForAdminPage = () => {
   );
 };
 
-export default CustomerInvoicesForAdminPage;
+export default ContractorInvoicesForAdminPage;

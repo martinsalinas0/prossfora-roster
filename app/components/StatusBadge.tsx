@@ -1,11 +1,22 @@
-import type { JobStatus, PersonStatus } from "@/lib/data/mockData";
+import type {
+  ContractorInvoiceStatus,
+  CustomerInvoiceStatus,
+  JobStatus,
+  PaymentStatus,
+  PersonStatus,
+  QuoteStatus,
+} from "@/lib/types";
 
-// Job and person statuses come from typed domains in mockData.ts, so a typo
-// there is a compile error. Quote/invoice/payment statuses aren't typed yet,
-// so `string` keeps this component usable for those domains too.
-type KnownStatus = JobStatus | PersonStatus;
+// Every status is a typed domain in lib/types.ts, so a typo is a compile error.
+type KnownStatus =
+  | JobStatus
+  | PersonStatus
+  | QuoteStatus
+  | CustomerInvoiceStatus
+  | ContractorInvoiceStatus
+  | PaymentStatus;
 
-const statusStyles: Record<string, string> = {
+const statusStyles: Record<KnownStatus, string> = {
   // job statuses
   open: "bg-pacific-50 text-pacific-700 border-pacific-200",
   needs_quote: "bg-yarrow-50 text-yarrow-700 border-yarrow-200",
@@ -38,13 +49,11 @@ const StatusBadge = ({
   status,
   className = "",
 }: {
-  status: KnownStatus | (string & {});
+  status: KnownStatus;
   className?: string;
 }) => (
   <span
-    className={`rounded-full px-3 py-1 text-xs font-medium border capitalize ${
-      statusStyles[status] ?? "bg-muted text-muted-foreground border-border"
-    } ${className}`}
+    className={`inline-block w-fit whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium border capitalize ${statusStyles[status]} ${className}`}
   >
     {status.replace(/_/g, " ")}
   </span>

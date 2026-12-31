@@ -1,15 +1,19 @@
 "use client";
 
-import type { Contractor } from "@/lib/data/mockData";
+import type { Contractor } from "@/lib/types";
 import { useData } from "@/lib/store/DataProvider";
 import DetailField from "@/app/components/DetailField";
+import StatusBadge from "@/app/components/StatusBadge";
 import { useState } from "react";
 
 const inputClass =
   "mt-1 w-full rounded-md border border-input bg-card px-2 py-1.5 text-sm font-medium text-cerulean-800 outline-none focus:ring-2 focus:ring-cerulean-400";
 
 const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
-  const { updateContractor } = useData();
+  const { jobs, updateContractor } = useData();
+  const contractorJobs = jobs.filter(
+    (j) => j.contractorId === contractor.contractorId,
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState(contractor);
 
@@ -40,6 +44,7 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
             {isEditing ? (
               <input
                 type="text"
+                aria-label="Name"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 className="text-2xl font-bold text-cerulean bg-transparent border-b border-input outline-none focus:border-cerulean-400 w-full"
@@ -53,6 +58,7 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
             {isEditing ? (
               <input
                 type="text"
+                aria-label="Company"
                 value={form.company ?? ""}
                 onChange={(e) => handleChange("company", e.target.value)}
                 className="mt-1 w-full rounded-md border border-input bg-card px-2 py-1 text-sm text-pacific-600 outline-none focus:ring-2 focus:ring-cerulean-400"
@@ -67,6 +73,7 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
               </span>
               {isEditing ? (
                 <select
+                  aria-label="Status"
                   value={form.status}
                   onChange={(e) => handleChange("status", e.target.value)}
                   className={`rounded-full px-3 py-1 text-xs font-medium border outline-none ${
@@ -133,6 +140,7 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
           {isEditing ? (
             <input
               type="number"
+              aria-label="Hourly rate"
               value={form.hourlyRate}
               onChange={(e) =>
                 handleChange("hourlyRate", Number(e.target.value))
@@ -156,6 +164,7 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
           {isEditing ? (
             <input
               type="number"
+              aria-label="Flat rate"
               value={form.flatRate}
               onChange={(e) =>
                 handleChange("flatRate", Number(e.target.value))
@@ -175,20 +184,23 @@ const ContractorProfile = ({ contractor }: { contractor: Contractor }) => {
           <h2 className="font-semibold text-cerulean">Jobs</h2>
         </div>
 
-        <ul className="divide-y divide-border">
-          <li className="px-6 py-4 text-sm text-cerulean-800">
-            Water heater replacement
-          </li>
-          <li className="px-6 py-4 text-sm text-cerulean-800">
-            Fence repair - 2 panels
-          </li>
-          <li className="px-6 py-4 text-sm text-cerulean-800">
-            Gutter cleaning and re-pitch
-          </li>
-          <li className="px-6 py-4 text-sm text-cerulean-800">
-            Deck board replacement
-          </li>
-        </ul>
+        {contractorJobs.length === 0 ? (
+          <p className="px-6 py-6 text-sm text-muted-foreground">
+            No jobs assigned yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {contractorJobs.map((job) => (
+              <li
+                key={job.id}
+                className="px-6 py-4 flex items-center justify-between gap-4 text-sm text-cerulean-800"
+              >
+                {job.title}
+                <StatusBadge status={job.status} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
