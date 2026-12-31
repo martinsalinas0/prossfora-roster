@@ -1,19 +1,23 @@
-# Prossfora Roster — Frontend
+# Prossfora
 
-The frontend of the **Prossfora Roster** platform, built with [Next.js 16](https://nextjs.org), [React 19](https://react.dev), and [Tailwind CSS 4](https://tailwindcss.com). It provides the user interface for job collaboration features. It currently runs on built-in mock data; connecting it to the [Roster backend](https://github.com/martinsalinas0/roster-backend) is the next step.
+Prossfora helps service businesses manage jobs, contractors and payments in one place, from the first job request through scheduling, quotes and invoices.
+
+This repository is the web frontend. It currently runs on built-in sample data, so changes reset when you reload the page, and sign-in isn't available yet. Connecting it to the [Prossfora backend](https://github.com/martinsalinas0/roster-backend) is the next step.
 
 ## Tech stack
 
-- Next.js 16 (App Router)
-- React 19
+- [Next.js 16](https://nextjs.org) (App Router)
+- [React 19](https://react.dev)
 - TypeScript
-- Tailwind CSS 4
+- [Tailwind CSS 4](https://tailwindcss.com)
+- Vitest
 
 ## Features
 
-- Jobs, schedule, quotes, invoices, payments and people for admins
-- Employee, contractor and customer portals
-- Responsive layout across mobile and desktop
+- **Admin:** jobs, schedule, quotes, customer and contractor invoices, payments, and people
+- **Employee portal:** submit job requests and follow the jobs and quotes you created
+- **Contractor portal:** see assigned jobs and submitted invoices
+- **Customer portal:** see jobs, quotes, invoices and balance due
 
 ## Getting started
 
@@ -26,7 +30,7 @@ npm install
 npm run dev
 ```
 
-The app runs at http://localhost:3000.
+The app runs at http://localhost:3000. Open http://localhost:3000/home to choose a portal.
 
 ## Environment variables
 
