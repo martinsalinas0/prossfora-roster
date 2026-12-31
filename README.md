@@ -20,8 +20,8 @@ The frontend of the **Work Together** platform, built with [Next.js 15](https://
 Requires Node.js 18.18 or later.
 
 ```bash
-git clone https://github.com/martinsalinas0/wt-frontend.git
-cd wt-frontend
+git clone https://github.com/martinsalinas0/prossfora-roster.git
+cd prossfora-roster
 npm install
 npm run dev
 ```
